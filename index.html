@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon UK Profit & Loss Calculator</title>
+    <style>
+        :root {
+            --amazon-orange: #FF9900;
+            --amazon-blue: #141923;
+            --bg-color: #f3f3f3;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --success-color: #2e7d32;
+            --danger-color: #c62828;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--amazon-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--amazon-orange);
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 12px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 10px 10px 25px;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group select {
+            padding-left: 10px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--amazon-orange);
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 153, 0, 0.4);
+        }
+
+        .btn-calc {
+            width: 100%;
+            background-color: var(--amazon-orange);
+            color: #111;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-calc:hover {
+            background-color: #df8500;
+        }
+
+        .result-section {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .status-badge {
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-neutral { background-color: #eee; color: #333; }
+        .status-profit { background-color: #e8f5e9; color: var(--success-color); border: 1px solid #c8e6c9; }
+        .status-loss { background-color: #ffebee; color: var(--danger-color); border: 1px solid #ffcdd2; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .metric-card.highlight {
+            grid-column: span 2;
+            background: #f7f9fa;
+            border: 1px dashed var(--amazon-orange);
+        }
+
+        .metric-title {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .metric-value.profit-text { color: var(--success-color); }
+        .metric-value.loss-text { color: var(--danger-color); }
+
+        .breakdown-list {
+            margin-top: 15px;
+            font-size: 13px;
+            background: #fdfdfd;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Amazon UK Profit & Loss Analyzer</h1>
+        <p>Calculate VAT, Amazon Fees, and Net Margins for GBP (£)</p>
+    </header>
+
+    <div class="main-content">
+        <!-- Input Form -->
+        <div class="input-section">
+            <div class="form-group">
+                <label for="productName">Product Name / ASIN (Optional)</label>
+                <div class="input-wrapper">
+                    <input type="text" id="productName" placeholder="e.g., Wireless Mouse" style="padding-left: 10px;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="sellingPrice">Amazon Selling Price (VAT Inclusive)</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">£</span>
+                    <input type="number" id="sellingPrice" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="costPrice">Product Cost Price (Source Price)</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">£</span>
+                    <input type="number" id="costPrice" step="0.01" min="0" placeholder="0.00" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="shippingCost">Shipping Cost to Warehouse / Customer</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">£</span>
+                    <input type="number" id="shippingCost" step="0.01" min="0" value="0.00">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="referralFeePercent">Amazon Referral Fee (%)</label>
+                <select id="referralFeePercent">
+                    <option value="15">Standard Categories (15%)</option>
+                    <option value="8">Electronics / Cameras (8%)</option>
+                    <option value="12">Clothing & Accessories (12%)</option>
+                    <option value="7">Computers / Grocery (7%)</option>
+                    <option value="10">Jewellery (10%)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="fbaFee">FBA Fee (Fulfillment Fee)</label>
+                <div class="input-wrapper">
+                    <span class="currency-symbol">£</span>
+                    <input type="number" id="fbaFee" step="0.01" min="0" value="0.00" placeholder="Based on size/weight">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="vatRate">UK VAT Rate</label>
+                <select id="vatRate">
+                    <option value="20">Standard VAT (20%)</option>
+                    <option value="7.5">Flat Rate Scheme (7.5%)</option>
+                    <option value="0">Exempt / Not VAT Registered (0%)</option>
+                </select>
+            </div>
+
+            <button type="button" class="btn-calc" onclick="calculateProfit()">Calculate ROI & Profit</button>
+        </div>
+
+        <!-- Output Dashboard -->
+        <div class="result-section">
+            <div id="statusBadge" class="status-badge status-neutral">Enter Details</div>
+
+            <div class="metrics-grid">
+                <div class="metric-card highlight">
+                    <div class="metric-title">Net Profit / Loss</div>
+                    <div id="netProfit" class="metric-value">£0.00</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-title">Profit Margin</div>
+                    <div id="profitMargin" class="metric-value">0.00%</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-title">Return on Investment (ROI)</div>
+                    <div id="roi" class="metric-value">0.00%</div>
+                </div>
+            </div>
+
+            <div class="breakdown-list">
+                <h4 style="margin-bottom: 8px; font-size: 14px; border-bottom: 1px solid #ddd; padding-bottom: 4px;">Cost Breakdown</h4>
+                <div class="breakdown-item">
+                    <span>Revenue (Excl. VAT):</span>
+                    <span id="lblRevenue">£0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>UK VAT Collected:</span>
+                    <span id="lblVat">£0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Amazon Referral Fee:</span>
+                    <span id="lblReferral">£0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Amazon FBA Fee:</span>
+                    <span id="lblFba">£0.00</span>
+                </div>
+                <div class="breakdown-item">
+                    <span>Total Sourcing Cost:</span>
+                    <span id="lblTotalCost">£0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateProfit() {
+        // Inputs Get Karein
+        const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+        const costPrice = parseFloat(document.getElementById('costPrice').value) || 0;
+        const shippingCost = parseFloat(document.getElementById('shippingCost').value) || 0;
+        const referralPercent = parseFloat(document.getElementById('referralFeePercent').value) || 0;
+        const fbaFee = parseFloat(document.getElementById('fbaFee').value) || 0;
+        const vatRate = parseFloat(document.getElementById('vatRate').value) || 0;
+
+        if (sellingPrice === 0 && costPrice === 0) {
+            alert("Please enter Selling Price and Cost Price.");
+            return;
+        }
+
+        // 1. VAT Calculation (UK VAT inclusive price se back-calculate hota hai)
+        // Formula: VAT Amount = Price - (Price / (1 + (VatRate/100)))
+        const revenueExclVat = sellingPrice / (1 + (vatRate / 100));
+        const vatAmount = sellingPrice - revenueExclVat;
+
+        // 2. Amazon Fees Calculation
+        const referralFeeAmount = sellingPrice * (referralPercent / 100);
+        
+        // 3. Total Expenses
+        const totalSourcingCost = costPrice + shippingCost;
+        const totalExpenses = totalSourcingCost + referralFeeAmount + fbaFee + vatAmount;
+
+        // 4. Net Profit Calculation
+        const netProfitValue = sellingPrice - totalExpenses;
+
+        // 5. Margin and ROI
+        // Margin = (Net Profit / Selling Price Excl VAT) * 100
+        const marginValue = revenueExclVat > 0 ? (netProfitValue / revenueExclVat) * 100 : 0;
+        // ROI = (Net Profit / Total Sourcing Cost) * 100
+        const roiValue = totalSourcingCost > 0 ? (netProfitValue / totalSourcingCost) * 100 : 0;
+
+        // UI Update Karein
+        const statusBadge = document.getElementById('statusBadge');
+        const netProfitEl = document.getElementById('netProfit');
+        const profitMarginEl = document.getElementById('profitMargin');
+        const roiEl = document.getElementById('roi');
+
+        // Labels Update
+        document.getElementById('lblRevenue').innerText = `£${revenueExclVat.toFixed(2)}`;
+        document.getElementById('lblVat').innerText = `£${vatAmount.toFixed(2)}`;
+        document.getElementById('lblReferral').innerText = `£${referralFeeAmount.toFixed(2)}`;
+        document.getElementById('lblFba').innerText = `£${fbaFee.toFixed(2)}`;
+        document.getElementById('lblTotalCost').innerText = `£${totalSourcingCost.toFixed(2)}`;
+
+        // Formatting Profit / Loss
+        netProfitEl.innerText = `£${netProfitValue.toFixed(2)}`;
+        profitMarginEl.innerText = `${marginValue.toFixed(2)}%`;
+        roiEl.innerText = `${roiValue.toFixed(2)}%`;
+
+        if (netProfitValue > 0) {
+            statusBadge.innerText = "PROFITABLE PRODUCT!";
+            statusBadge.className = "status-badge status-profit";
+            netProfitEl.className = "metric-value profit-text";
+        } else if (netProfitValue < 0) {
+            statusBadge.innerText = "LOSS MAKING PRODUCT!";
+            statusBadge.className = "status-badge status-loss";
+            netProfitEl.className = "metric-value loss-text";
+        } else {
+            statusBadge.innerText = "BREAK EVEN (No Profit, No Loss)";
+            statusBadge.className = "status-badge status-neutral";
+            netProfitEl.className = "metric-value";
+        }
+    }
+</script>
+
+</body>
+</html>
